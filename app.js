@@ -97,6 +97,8 @@ function stripShareLink(){
 }
 function adoptShare(){
  if(!sharedPreview)return;
+ const hasExisting=(ownDraft?.saved?.length||0)>0||Object.values(ownDraft?.plan||{}).some(day=>day.length);
+ if(hasExisting&&!confirm("Replace the trip saved on this device with this shared copy? To keep both, copy a snapshot link for your original trip first."))return;
  sharedPreview=false;ownDraft=null;stripShareLink();store();render();
  notify("Saved as your own trip on this device. Copy a new link after making changes.");
 }
