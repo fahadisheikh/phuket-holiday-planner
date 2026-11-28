@@ -268,6 +268,7 @@ function saveIdea(id){if(!BY_ID.has(id))return;state.saved=isSaved(id)?state.sav
 function addToDay(id,i){
 if(!BY_ID.has(id)||i<0||i>=state.days)return;
 const arr=state.plan[i]||(state.plan[i]=[]);if(arr.includes(id)){notify("Already on Day "+(i+1));return}
+if(arr.length>=24){notify("A day already has 24 stops. Remove one before adding more.");return}
 arr.push(id);if(!state.saved.includes(id))state.saved.push(id);
 store();$("details").open&&$("details").close();render();notify(BY_ID.get(id).title+" added to Day "+(i+1));
 }
@@ -327,7 +328,7 @@ async function clipboard(text){try{await navigator.clipboard.writeText(text);ret
 async function share(){
  try{
   const token=packShare(state),url=new URL(location.href);
-  url.searchParams.delete("p");url.hash="p="+token;
+  url.search="";url.hash="p="+token;
   if(await clipboard(url.toString()))notify("Snapshot link copied! It works on another device without an account.");
   else notify("Copy blocked by your browser. Try Copy itinerary.");
  }catch(e){notify(e.message||"Could not create share link.")}
