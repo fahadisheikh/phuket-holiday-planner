@@ -25,4 +25,3 @@ Maps links open Google Maps searches. Weather switches show possible sunny/rainy
 - `app.js`: search, favourites, day planner, trip builder and sharing
 - `docs/guide-decisions.md`: product decisions and guardrails
 
-An earlier version of this project is retained in Git history and the `backup-before-explore-first-2026-11-28` branch for recovery. It is not part of the public site's current user experience.
