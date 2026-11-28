@@ -14,13 +14,15 @@ Help travellers **discover what Phuket offers first**, choose experiences that a
 6. **Weather options, not a forecast.** Each day can display sunny or rainy suggestions. Outdoor excursions and boat trips require separate safety checks.
 7. **Optional little joys matter.** Night markets, massages, snacks, cafés and shopping can be added without overloading a full-day tour.
 8. **Opening days matter.** Night markets with known day-of-week patterns are checked against the selected trip dates and labelled as provisional.
-9. **Lightweight sharing.** Visitors may print, copy or generate a shareable URL encoding their selected itinerary. This transmits no private diary, cash balance or exact location. There is no backend or analytics in this initial release.
-10. **One public experience.** Visitors see only the discovery-first Phuket site, with no old itinerary links or irrelevant historical travel data.
+9. **Stateless snapshot sharing.** Visitors may print, copy or generate a compact Base64url fragment (`#p=...`) containing only stable activity codes, stay area, trip dates, day order and weather preferences. No central storage, backend, authentication or editing tokens. Updates are separate snapshots, not live edits. Browser autosave remains local.
+10. **Safe import.** Opening a shared itinerary uses an in-memory preview. The visitor's browser-saved trip is untouched until they deliberately adopt the shared trip, with confirmation if an existing draft would be overwritten.
+11. **One public experience.** Visitors see only the discovery-first Phuket site, with no old itinerary links or irrelevant historical travel data.
 
 ## Technical guardrails
 
 - Keep the public travel catalogue free of personal notes, old budgets, fixed payments, private expenses, diaries and photos.
 - Use a standalone browser storage key (`phuket-explore-first-v1`); do not load historical private travel data.
+- Keep `share-codebook.js` append-only. Never change existing numeric ID assignments. If a future incompatible format is required, use a new version byte and preserve previous decoders.
 - Maps links are searches, not asserted route distances or journey times.
 - Licensed Wikimedia Commons images may be suggested for cards and are labelled as references, not confirmed venue photos.
 - Favour edits that simplify everyday use on mobile. Record future product changes here.
