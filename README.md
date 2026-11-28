@@ -1,15 +1,27 @@
-# Phuket Holiday Planner
+# Phuket, Your Way
 
-A shareable Phuket itinerary guide, plus our original family holiday planner.
+A discovery-first travel guide and lightweight itinerary builder for Phuket.
 
-## Try the new itinerary guide
+**[Explore Phuket, Your Way](https://fahadisheikh.github.io/phuket-holiday-planner/)**
 
-**[Build a 3-, 5- or 7-day Phuket itinerary](https://fahadisheikh.github.io/phuket-holiday-planner/guide/)**
+## How it works
 
-Choose a stay area, an optional start date and interests, then view realistic sunny/rainy alternatives. Add night markets, a nearby massage or an outdoor idea to any day. You can copy or print your plan. The guide uses free Google Maps search links; it does not use a Google Places API key or collect visitor data.
+1. **Explore:** Browse beaches, islands, family activities, culture, viewpoints, night markets, food to try and things to buy. Search and filter by category, area or sunny/rainy suitability.
+2. **Save ideas:** Pick the things that actually appeal to you. Nothing is scheduled automatically.
+3. **Plan a day:** Choose your stay area and optionally a start date. Add your picks to any day, see indoor/outdoor alternatives and check market opening days.
+4. **Build a trip:** Use saved ideas to assemble a flexible 3-, 5- or 7-day itinerary. Edit individual days, reorder stops, copy a plan or share it with a link.
 
-## Original family planner (V5)
+## Privacy and technology
 
-**[Open the original Phuket Holiday Planner](https://fahadisheikh.github.io/phuket-holiday-planner/)**
+The public website is hosted on GitHub Pages with no login, analytics service, database or paid Maps API. It uses local browser storage for plans and favourites. The optional **Use my location** button only requests browser location permission after being clicked, then estimates the nearest Phuket area locally. Precise coordinates are not stored or transmitted by the app. Hotel names are optional reference text, not an automated hotel geocoding search.
 
-The original planner includes day-by-day activities, Explore, a holiday diary, cash/expense tracking and local backups. Its plans, diary entries, cash records and photos stay in your browser; use its backup feature to keep a copy. The new guide uses separate browser storage and does not share or publish your personal records.
+Maps links open Google Maps searches. Weather switches show possible sunny/rainy scenarios, **not live forecasts**. Check business hours, market schedules and sea conditions before travelling.
+
+## Project files
+
+- `index.html`: public web app entry point
+- `style.css`: responsive visual design
+- `catalog.js`: curated public attraction, food and shopping suggestions
+- `app.js`: search, favourites, day planner, trip builder and sharing
+- `docs/guide-decisions.md`: product decisions and guardrails
+

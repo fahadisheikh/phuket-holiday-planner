@@ -1,31 +1,34 @@
-# Phuket guide: agreed product decisions
-
-This document records the current direction from the `grill-with-docs` discussion. It is not a record of the original holiday as it happened.
+# Phuket, Your Way — product decisions
 
 ## Purpose
 
-Publish a simple, helpful Phuket itinerary example rather than ask visitors to learn a complex personal holiday planner. Visitors should be able to get a realistic suggestion quickly and flex it to their needs.
+Help travellers **discover what Phuket offers first**, choose experiences that appeal to them, and optionally turn those choices into a practical day plan or an overall 3-, 5- or 7-day itinerary. The app is not a reconstruction of any single person's holiday.
 
-## Decisions
+## Agreed experience
 
-1. **Starting location:** the visitor selects a Phuket stay area. Hotel name is optional and may be used in a Google Maps search link, but does **not** automatically determine coordinates or travel times. An area is sufficient to build a guide.
-2. **Trip duration:** offer 3, 5 or 7 days.
-3. **Interests:** balanced is the default. Visitors may optionally choose family, food/markets, beaches, spa, culture or adventure.
-4. **Daily structure:** one main experience, occasionally a full-day tour, with room for meals, rest and unplanned activities. Avoid rigid hour-by-hour scheduling and overloaded checklists.
-5. **Weather:** always make sunny and rainy alternatives available. They are scenarios, **not** a real forecast. For boat excursions, wind, waves and the operator's safety decision are more important than rain alone.
-6. **Optional extras:** night markets, massages and outdoor ideas may be added to any day, not imposed as mandatory stops. Market suggestions consider both approximate stay area and day of the week when the visitor supplies a start date. Show opening-day references, with a reminder to recheck.
-7. **Maps:** use key-free Google Maps search URLs for places and massage searches in the initial version. Don't imply verified hotel geocoding or accurate journey-time estimates.
-8. **Privacy:** the public guide is separate from the family's original planner and uses a different local browser storage key. No personal original holiday data, cash balance, diary or photos are exposed. No analytics or personal information collection in this first version.
-9. **Sharing:** allow the visitor to copy or print the suggested itinerary. The guide should work as a static GitHub Pages site without accounts, keys or a backend.
+1. **Explore comes first.** A rich catalogue is the default landing page. Visitors browse freely before having to decide trip dates or enter a hotel.
+2. **Explore is organised three ways:** Things to Do, Food to Try and Things to Buy. Activities have useful categories, areas and weather suitability.
+3. **Visitor chooses.** Saving an item does not schedule it. Adding an item to a day is a separate choice. No automatic pre-filled itinerary is shown.
+4. **Two planning scales.** Visitors may plan a specific day or view and build their entire 3-, 5- or 7-day trip. Trip generation uses only their saved ideas and does not overwrite manual plans.
+5. **Area optional.** A visitor may select their Phuket stay area. Hotel name is an optional reference. An explicit browser location action can estimate the nearest area **only when physically in Phuket**, without sending coordinates to a server. No Google Maps API key is required.
+6. **Weather options, not a forecast.** Each day can display sunny or rainy suggestions. Outdoor excursions and boat trips require separate safety checks.
+7. **Optional little joys matter.** Night markets, massages, snacks, cafés and shopping can be added without overloading a full-day tour.
+8. **Opening days matter.** Night markets with known day-of-week patterns are checked against the selected trip dates and labelled as provisional.
+9. **Lightweight sharing.** Visitors may print, copy or generate a shareable URL encoding their selected itinerary. This transmits no private diary, cash balance or exact location. There is no backend or analytics in this initial release.
+10. **One public experience.** Visitors see only the discovery-first Phuket site, with no old itinerary links or irrelevant historical travel data.
 
-## Future opportunities, not part of the initial version
+## Technical guardrails
 
-- Optional hotel autocomplete/coordinate lookup with usage limits and safe key handling
-- Actual route optimisation or time estimates using a mapping provider
-- Curated photographs and more detailed place information
-- Explicit opt-in analytics with a privacy notice and anonymous events
-- Better personalised recommendations informed by user testing
+- Keep the public travel catalogue free of personal notes, old budgets, fixed payments, private expenses, diaries and photos.
+- Use a standalone browser storage key (`phuket-explore-first-v1`); do not load historical private travel data.
+- Maps links are searches, not asserted route distances or journey times.
+- Licensed Wikimedia Commons images may be suggested for cards and are labelled as references, not confirmed venue photos.
+- Favour edits that simplify everyday use on mobile. Record future product changes here.
 
-## Important caveat
+## Possible future improvements
 
-Market schedules, venue availability, prices and weather all change. Treat this guide as a starting point, not a guaranteed schedule.
+- Optional hotel autocomplete via a properly restricted map provider
+- Live weather from a weather API, explicitly marked as forecast
+- Private, privacy-conscious analytics
+- More precise area clustering and travel estimates
+- Better editorial descriptions, verified photos and availability data
