@@ -105,9 +105,16 @@ function marketFor(area,start,index,kind){
 function dayContent(type){
  if(type==='local')return {heading:'Settle in near your hotel',sun:AREAS[state.area].near,rain:'A local café or indoor shopping nearby',detail:AREAS[state.area].intro,wet:'Choose a nearby indoor stop rather than travelling across Phuket.',query:AREAS[state.area].query,rainQuery:'cafes '+AREAS[state.area].name};
  const base={...CONTENT[type]};
- if(type==='choice'&&state.interests.includes('spa')){base.sun='A beach, spa and unhurried afternoon';base.query='Thai spa Phuket'}
- if(type==='choice'&&state.interests.includes('culture')){base.sun='Siam Niramit cultural show and a relaxed day';base.query='Siam Niramit Phuket'}
- if(type==='choice'&&state.interests.includes('adventure')){base.sun='Andamanda Waterpark or an active outdoor day';base.query='Andamanda Phuket'}
+ if(type==='oldtown'&&state.interests.includes('food')){base.sun='Phuket Old Town food and café trail';base.detail='Explore heritage streets, sample southern Thai dishes and take as many café breaks as you like.'}
+ if(type==='islands'&&state.interests.includes('adventure')){base.sun='Phi Phi Islands with snorkelling';base.detail='Make this an active full-day boat outing with a reputable operator, then rest in the evening.'}
+ if(type==='rest'&&state.interests.includes('spa')){base.sun='Hotel pool, Thai massage and a gentle café stop';base.query='Thai massage near hotel Phuket'}
+ if(type==='choice'){
+  if(state.interests.includes('spa')){base.sun='A beach, spa and unhurried afternoon';base.query='Thai spa Phuket'}
+  else if(state.interests.includes('culture')){base.sun='Siam Niramit cultural show and a relaxed day';base.query='Siam Niramit Phuket'}
+  else if(state.interests.includes('family')){base.sun='Andamanda Waterpark or a family beach afternoon';base.query='Andamanda Phuket Waterpark'}
+  else if(state.interests.includes('adventure')){base.sun='Andamanda Waterpark or an active outdoor day';base.query='Andamanda Phuket'}
+  else if(state.interests.includes('beach')){base.sun='A favourite beach, a swim and free time';base.query='Phuket beaches'}
+ }
  return base;
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(_){}}
