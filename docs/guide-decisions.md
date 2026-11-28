@@ -15,12 +15,12 @@ Help travellers **discover what Phuket offers first**, choose experiences that a
 7. **Optional little joys matter.** Night markets, massages, snacks, cafés and shopping can be added without overloading a full-day tour.
 8. **Opening days matter.** Night markets with known day-of-week patterns are checked against the selected trip dates and labelled as provisional.
 9. **Lightweight sharing.** Visitors may print, copy or generate a shareable URL encoding their selected itinerary. This transmits no private diary, cash balance or exact location. There is no backend or analytics in this initial release.
-10. **Old site stays recoverable, not linked.** The current public site has no reference to the previous family planner. Previous source is preserved in Git history and a dedicated backup branch.
+10. **One public experience.** Visitors see only the discovery-first Phuket site, with no old itinerary links or irrelevant historical travel data.
 
 ## Technical guardrails
 
 - Keep the public travel catalogue free of personal notes, old budgets, fixed payments, private expenses, diaries and photos.
-- Use a new local storage key (`phuket-explore-first-v1`); never load or migrate private data from prior apps.
+- Use a standalone browser storage key (`phuket-explore-first-v1`); do not load historical private travel data.
 - Maps links are searches, not asserted route distances or journey times.
 - Licensed Wikimedia Commons images may be suggested for cards and are labelled as references, not confirmed venue photos.
 - Favour edits that simplify everyday use on mobile. Record future product changes here.
