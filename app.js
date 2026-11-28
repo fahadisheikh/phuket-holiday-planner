@@ -2,6 +2,10 @@
 'use strict';
 const ITEMS=Array.isArray(window.PHUKET_CATALOG)?window.PHUKET_CATALOG:[];
 const BY_ID=new Map(ITEMS.map(x=>[x.id,x]));
+const SHARE_IDS=Array.isArray(window.PHUKET_SHARE_IDS)?window.PHUKET_SHARE_IDS:[];
+const SHARE_CODE=new Map(SHARE_IDS.map((id,index)=>[id,index]));
+const SHARE_AREAS=["all","karon","patong","town","bangtao","rawai","central","north","panwa"];
+const SHARE_EPOCH=Date.UTC(2020,0,1),DAY_MS=86400000;
 const AREAS=[
 {id:"all",name:"Anywhere in Phuket",lat:7.886,lon:98.383},
 {id:"karon",name:"Karon / Kata",lat:7.845,lon:98.297},
@@ -19,6 +23,7 @@ function E(x){return String(x===undefined||x===null?"":x).replace(/[&<>"']/g,c=>
 const $=id=>document.getElementById(id),areaName=id=>AREA.get(id)?.name||(id==="islands"?"Island excursions":"Anywhere in Phuket");
 const unique=x=>[...new Set(x)];
 let state=structured(INITIAL),filter={kind:"do",category:"all",area:"all",weather:"all",search:""},selectedDay=0,toastTimer;
+let sharedPreview=false,ownDraft=null,shareError="";
 let media={};
 try{const m=JSON.parse(localStorage.getItem(PHOTOS_KEY)||"{}");if(m&&typeof m==="object")media=m}catch(_){}
 function structured(x){return JSON.parse(JSON.stringify(x))}
@@ -29,9 +34,97 @@ const plan={};if(x.plan&&typeof x.plan==="object")for(let i=0;i<days;i++){const 
 const conditions={};for(let i=0;i<days;i++)conditions[i]=x.conditions?.[i]==="rainy"?"rainy":"sunny";
 return {page:["explore","day","trip"].includes(x.page)?x.page:"explore",stay:AREA.has(x.stay)?x.stay:"all",hotel:typeof x.hotel==="string"?x.hotel.slice(0,120):"",days,start:"",saved:Array.isArray(x.saved)?unique(x.saved.filter(id=>typeof id==="string"&&BY_ID.has(id))):[],plan,conditions,...(typeof x.start==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(x.start)?{start:x.start}:{})};
 }
+// Compact versioned sharing format. Stable activity numbers come from share-codebook.js.
+function crc16(bytes){
+ let crc=0xffff;
+ for(const byte of bytes){crc^=byte<<8;for(let k=0;k<8;k++)crc=crc&0x8000?((crc<<1)^0x1021)&0xffff:(crc<<1)&0xffff}
+ return crc;
+}
+function packShare(snapshot=state){
+ if(SHARE_IDS.length>255||new Set(SHARE_IDS).size!==SHARE_IDS.length)throw Error("Sharing codebook is invalid.");
+ const x=normalise(snapshot),b=[80,1,x.days,SHARE_AREAS.indexOf(x.stay)];
+ if(b[3]<0)throw Error("Unknown stay area.");
+ let date=0;
+ if(x.start){
+  const parsed=Date.parse(x.start+"T00:00:00Z");
+  if(!Number.isFinite(parsed)||new Date(parsed).toISOString().slice(0,10)!==x.start)throw Error("Invalid trip start date.");
+  date=Math.round((parsed-SHARE_EPOCH)/DAY_MS)+1;
+  if(date<1||date>65535)throw Error("Choose a travel date from 2020 onwards.");
+ }
+ b.push(date>>8,date&255);
+ let rainyMask=0;for(let i=0;i<x.days;i++)if(x.conditions[i]==="rainy")rainyMask|=1<<i;
+ b.push(rainyMask);
+ const saved=unique([...x.saved,...Object.values(x.plan).flat()]);
+ if(saved.length>255)throw Error("Too many saved activities to share.");
+ b.push(saved.length);
+ for(const id of saved){const n=SHARE_CODE.get(id);if(n===undefined)throw Error("Sharing unavailable for a newly added activity.");b.push(n)}
+ for(let i=0;i<x.days;i++){
+  const ids=x.plan[i]||[];if(ids.length>24)throw Error("Too many stops on a day.");
+  b.push(ids.length);
+  for(const id of ids){const n=SHARE_CODE.get(id);if(n===undefined)throw Error("Sharing unavailable for a newly added activity.");b.push(n)}
+ }
+ const crc=crc16(b);b.push(crc>>8,crc&255);
+ return btoa(String.fromCharCode(...b)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
+function unpackShare(encoded){
+ if(typeof encoded!=="string"||encoded.length>1000||!/^[A-Za-z0-9_-]{16,1000}$/.test(encoded))throw Error("Invalid share link.");
+ const binary=atob(encoded.replace(/-/g,"+").replace(/_/g,"/").padEnd(Math.ceil(encoded.length/4)*4,"="));
+ const bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));
+ if(bytes.length<13||bytes.length>500)throw Error("Unexpected share data size.");
+ const got=(bytes[bytes.length-2]<<8)|bytes[bytes.length-1];
+ if(crc16(bytes.slice(0,-2))!==got)throw Error("Share link is incomplete or damaged.");
+ let at=0;const limit=bytes.length-2;
+ const next=()=>{if(at>=limit)throw Error("Share link is truncated.");return bytes[at++]};
+ if(next()!==80||next()!==1)throw Error("This itinerary uses an unsupported link version.");
+ const days=next(),area=next(),date=next()*256+next(),mask=next(),savedCount=next();
+ if(![3,5,7].includes(days)||!SHARE_AREAS[area]||(mask>>days)!==0||savedCount>SHARE_IDS.length)throw Error("Invalid itinerary data.");
+ const saved=[],plan={},conditions={};
+ const lookup=()=>{const code=next();if(code>=SHARE_IDS.length)throw Error("Unknown activity code.");return SHARE_IDS[code]};
+ for(let i=0;i<savedCount;i++){const id=lookup();if(BY_ID.has(id)&&!saved.includes(id))saved.push(id)}
+ for(let i=0;i<days;i++){
+  conditions[i]=mask&(1<<i)?"rainy":"sunny";
+  const count=next();if(count>24)throw Error("Too many activities in a shared day.");
+  plan[i]=[];
+  for(let j=0;j<count;j++){const id=lookup();if(BY_ID.has(id)&&!plan[i].includes(id))plan[i].push(id)}
+ }
+ if(at!==limit)throw Error("Unexpected data at end of link.");
+ const start=date?new Date(SHARE_EPOCH+(date-1)*DAY_MS).toISOString().slice(0,10):"";
+ return normalise({stay:SHARE_AREAS[area],days,start,saved,plan,conditions,page:"trip"});
+}
+function stripShareLink(){
+ const url=new URL(location.href);url.searchParams.delete("p");url.hash="";
+ history.replaceState(null,"",url.pathname+url.search);
+}
+function adoptShare(){
+ if(!sharedPreview)return;
+ sharedPreview=false;ownDraft=null;stripShareLink();store();render();
+ notify("Saved as your own trip on this device. Copy a new link after making changes.");
+}
+function restoreOwnTrip(){
+ if(!sharedPreview)return;
+ state=normalise(ownDraft||INITIAL);sharedPreview=false;ownDraft=null;stripShareLink();render();
+ notify("Your original saved trip is back.");
+}
+function shareBanner(){
+ if(shareError)return '<div class="callout" style="margin-bottom:18px">That shared itinerary could not be opened. Your saved trip is safe. <button class="btn sm" data-dismiss-share>Dismiss</button></div>';
+ if(!sharedPreview)return "";
+ return '<div class="tip-banner" style="margin-bottom:20px"><strong>Viewing a shared itinerary.</strong> This is a snapshot, and your existing saved trip is untouched. You can explore or edit this copy, then decide whether to keep it on this device.<div class="row wrap" style="margin-top:11px"><button class="btn primary sm" data-adopt-share>Use as my trip</button><button class="btn sm" data-restore-trip>Return to my saved trip</button></div></div>';
+}
 try{const raw=localStorage.getItem(KEY);if(raw)state=normalise(JSON.parse(raw))}catch(_){state=normalise(INITIAL)}
-try{const payload=new URL(location.href).searchParams.get("p");if(payload&&payload.length<7000){const imported=JSON.parse(atob(payload));state=normalise({...imported,page:"trip"});history.replaceState(null,"",location.pathname+location.hash)}}catch(_){}
-function store(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(_){notify("Browser storage is unavailable. Copy your trip to keep it.")}}
+try{
+ const url=new URL(location.href),fragment=url.hash.match(/^#p=([A-Za-z0-9_-]+)$/);
+ let imported=null;
+ if(fragment)imported=unpackShare(fragment[1]);
+ else {
+  const legacy=url.searchParams.get("p");
+  if(legacy){if(legacy.length>7000)throw Error("Link too large.");imported=normalise(JSON.parse(atob(legacy)))}
+ }
+ if(imported){ownDraft=structured(state);state=normalise({...imported,page:"trip"});sharedPreview=true}
+}catch(e){shareError=String(e.message||e)}
+function store(){
+ if(sharedPreview)return; // Opening a shared link must never overwrite an existing local draft.
+ try{localStorage.setItem(KEY,JSON.stringify(state))}catch(_){notify("Browser storage is unavailable. Copy your trip link to keep it.")}
+}
 function notify(message){const t=$("toast");if(!t)return;t.textContent=message;t.classList.remove("hidden");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.add("hidden"),3600)}
 function maps(query){return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(query)}
 function mapLink(item){const q=item.area==="any"?(item.mapQuery+" near "+(state.hotel||areaName(state.stay))+", Phuket Thailand"):item.mapQuery;return maps(q)}
@@ -69,7 +162,7 @@ function render(){
 $("intro").classList.toggle("hidden",state.page!=="explore");
 document.querySelectorAll("[data-nav]").forEach(b=>b.classList.toggle("active",b.dataset.nav===state.page));
 const badge=$("header-count");if(badge)badge.textContent=plannedCount();
-$("main").innerHTML=state.page==="explore"?renderExplore():state.page==="day"?renderDay():renderTrip();
+$("main").innerHTML=shareBanner()+(state.page==="explore"?renderExplore():state.page==="day"?renderDay():renderTrip());
 watchPhotos();
 }
 function kinds(){return [{key:"do",label:"🌴 Things to do"},{key:"try",label:"🥭 Food to try"},{key:"buy",label:"🛍️ Things to buy"}]}
@@ -162,8 +255,8 @@ function unplanned(){const placed=new Set(Object.values(state.plan).flat());retu
 function renderTrip(){
 const extras=unplanned(),filled=plannedCount();
 return '<section><div class="section-heading"><div><div class="eyebrow">Your Phuket adventure</div><h2>My trip at a glance</h2><p>A loose plan built from the places, foods and experiences you choose.</p></div><button class="btn" data-nav="explore">+ Discover more</button></div>'+
-'<div class="tip-banner"><strong>'+state.saved.length+' saved ideas · '+filled+' planned stops.</strong> Save things while exploring, then use “Build from saved ideas” if you want help spreading them across the trip. Nothing is booked or shared automatically.</div>'+
-'<div class="trip-tools plan-toolbar"><button class="btn primary" data-build>✨ Build from saved ideas</button><button class="btn" data-share>🔗 Copy share link</button><button class="btn" data-copy>📋 Copy itinerary</button><button class="btn" data-print>🖨️ Print</button><button class="btn ghost" data-clear-trip>Clear trip</button></div>'+
+'<div class="tip-banner"><strong>'+state.saved.length+' saved ideas · '+filled+' planned stops.</strong> Your choices stay in this browser. “Copy snapshot link” creates a portable copy; editing it later generates a different link.</div>'+
+'<div class="trip-tools plan-toolbar"><button class="btn primary" data-build>✨ Build from saved ideas</button><button class="btn" data-share>🔗 Copy snapshot link</button><button class="btn" data-copy>📋 Copy itinerary</button><button class="btn" data-print>🖨️ Print</button><button class="btn ghost" data-clear-trip>Clear trip</button></div>'+
 '<div class="builder-grid"><div><div class="plan-overview">'+Array.from({length:state.days},(_,i)=>describeTripDay(i)).join("")+'</div>'+
 '<section class="panel day-panel" style="margin-top:18px"><h3 style="font-size:19px">Saved ideas not yet scheduled ('+extras.length+')</h3>'+
 (extras.length?'<div class="row wrap" style="gap:8px">'+extras.map(id=>'<button class="chip" data-add="'+E(id)+'">'+E(BY_ID.get(id).title)+' +</button>').join("")+'</div>':'<p class="muted small">Save some inspiring ideas in Explore, or enjoy the flexible space in your trip.</p>')+'</section></div>'+settings()+'</div></section>';
@@ -230,9 +323,12 @@ lines.push("Always confirm weather, opening hours and marine safety. Created wit
 }
 async function clipboard(text){try{await navigator.clipboard.writeText(text);return true}catch(_){return false}}
 async function share(){
-const payload={days:state.days,start:state.start,stay:state.stay,saved:state.saved,plan:state.plan,conditions:state.conditions};
-const url=new URL(location.href);url.search="";url.hash="";url.searchParams.set("p",btoa(JSON.stringify(payload)));
-if(await clipboard(url.toString()))notify("Share link copied. It contains your selected places, not your location coordinates.");else notify("Copy blocked by this browser. Use Copy itinerary instead.");
+ try{
+  const token=packShare(state),url=new URL(location.href);
+  url.searchParams.delete("p");url.hash="p="+token;
+  if(await clipboard(url.toString()))notify("Snapshot link copied! It works on another device without an account.");
+  else notify("Copy blocked by your browser. Try Copy itinerary.");
+ }catch(e){notify(e.message||"Could not create share link.")}
 }
 function locationPick(){
 if(!navigator.geolocation){notify("This browser does not offer location access. Choose your Phuket area manually.");return}
@@ -248,6 +344,9 @@ const nearest=AREAS.filter(x=>x.id!=="all").sort((a,b)=>hav(a)-hav(b))[0];state.
 function delegatedClick(e){
 const t=e.target,hit=sel=>t.closest(sel);
 let a;
+if(hit("[data-adopt-share]")){adoptShare();return}
+if(hit("[data-restore-trip]")){restoreOwnTrip();return}
+if(hit("[data-dismiss-share]")){shareError="";stripShareLink();render();return}
 if(a=hit("[data-nav]")){navigate(a.dataset.nav);return}
 if(a=hit("[data-kind]")){filter.kind=a.dataset.kind;filter.category="all";render();return}
 if(a=hit("[data-cat]")){filter.category=a.dataset.cat;render();return}
@@ -282,5 +381,5 @@ function delegatedInput(e){const t=e.target;if(t.id==="explore-search"){const st
 document.addEventListener("click",delegatedClick);document.addEventListener("change",delegatedChange);document.addEventListener("input",delegatedInput);
 $("details").addEventListener("click",e=>{if(e.target===$("details"))$("details").close()});
 render();
-window.__phuketTest={items:ITEMS,area:AREAS,state:()=>structured(state),normalise,available,weatherMatch,recommend,build,addToDay,remove,move,dateOf,open:id=>detail(id),setState:s=>{state=normalise(s);render()},render,saveIdea,itineraryText,exploreItems,photoOf};
+window.__phuketTest={items:ITEMS,area:AREAS,state:()=>structured(state),normalise,available,weatherMatch,recommend,build,addToDay,remove,move,dateOf,open:id=>detail(id),setState:s=>{state=normalise(s);render()},render,saveIdea,itineraryText,exploreItems,photoOf,packShare,unpackShare,isSharedPreview:()=>sharedPreview,adoptShare,restoreOwnTrip};
 })();
