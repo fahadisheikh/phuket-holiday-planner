@@ -7,7 +7,7 @@ Help travellers **discover what Phuket offers first**, choose experiences that a
 ## Agreed experience
 
 1. **Explore comes first.** A rich catalogue is the default landing page. Visitors browse freely before having to decide trip dates or enter a hotel.
-2. **Explore is organised three ways:** Things to Do, Food to Try and Things to Buy. Activities have useful categories, areas and weather suitability.
+2. **Explore is organised five ways:** Things to Do, Food & Drinks, 7-Eleven Must-Tries, Souvenirs and Holiday Essentials. Activities have useful categories, areas and weather suitability.
 3. **Visitor chooses.** Saving an item does not schedule it. Adding an item to a day is a separate choice. No automatic pre-filled itinerary is shown.
 4. **Two planning scales.** Visitors may plan a specific day or view and build their entire 3-, 5- or 7-day trip. Trip generation uses only their saved ideas and does not overwrite manual plans.
 5. **Area optional.** A visitor may select their Phuket stay area. Hotel name is an optional reference. An explicit browser location action can estimate the nearest area **only when physically in Phuket**, without sending coordinates to a server. No Google Maps API key is required.
@@ -34,3 +34,10 @@ Help travellers **discover what Phuket offers first**, choose experiences that a
 - Private, privacy-conscious analytics
 - More precise area clustering and travel estimates
 - Better editorial descriptions, verified photos and availability data
+
+## Discovery and affiliate expansion
+- guide-content.js supplies editorial descriptions, curated Commons image references, 7-Eleven discoveries and opt-in day templates. Unverified photos show placeholders. Product photos still need individual clearance.
+- The 7-Eleven checklist is local and not shared. Existing IDs are preserved; new IDs append to the codebook.
+- Templates add rather than replace a day; incompatible market days are omitted with a notice.
+- affiliate.js is the configuration for public booking URLs. Add any provider with name, enabled:true, links:{"sheet-19":"https://...approved affiliate deep link..."} or a provider-approved urlTemplate with {query} and/or {id}. Exact links override templates. Do not store API secrets. HTTPS links are disclosed; providers are disabled until configured.
+- Photos are lazy-loaded from Commons, no live search API or copied travel-provider photographs. Offline images are not guaranteed.
