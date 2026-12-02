@@ -28,5 +28,215 @@ for(const a of existing){
  if(a.photo && !/^(CC BY(?:-SA)? [234]\.0|CC0 1\.0|Public domain)$/.test(a.photo[2]))delete a.photo;
 }
 for(const [id,title,category,description] of [["711-toastie","Toasted sandwiches","Hot snacks","Pick a refrigerated sandwich and ask staff to toast it. Fillings vary; pork is common, so inspect the ingredients and heating arrangements."],["711-onigiri","Onigiri rice triangles","Hot snacks","Try a chilled rice triangle with seaweed and a savoury filling. Follow the packaging opening instructions and check the filling."],["711-bun","Steamed buns","Hot snacks","Look for soft buns with sweet or savoury centres. Ask which filling is inside; ingredients and availability vary."],["711-cheese-bun","Cream cheese buns","Sweet snacks","Look in the chilled bakery section for soft buns with creamy fillings. Enjoy chilled and check the ingredient label."],["711-mochi","Mochi or mochi pies","Sweet snacks","Try a chewy rice-based dessert or a filled mochi-style pastry. Flavours vary by branch; check allergens."],["711-pandan","Pandan cakes","Sweet snacks","Look for green pandan-flavoured cakes and soft bakery treats. The colour and aroma make them a fun local discovery."],["711-seaweed","Crispy seaweed","Savoury snacks","Try a crunchy sheet or roll of seasoned seaweed; compare original, spicy and other flavours."],["711-chips","Thai-flavour crisps","Savoury snacks","Look for local flavours such as seaweed or seafood-inspired seasonings. Check ingredients and spice level."],["711-squid","Squid snacks","Savoury snacks","Try a seafood snack if you enjoy strong sweet, salty or spicy flavours. Check allergens and ingredients."],["711-thaitea","Thai milk tea","Drinks","Look for bottled orange Thai-style milk tea or order from an All Café counter where available. Check sweetness and dairy ingredients."],["711-bananamilk","Banana milk","Drinks","Try a chilled banana-flavoured milk drink; brands and sizes vary. Check dairy and sugar content."],["711-yogurt","Cultured milk drinks","Drinks","Browse small chilled probiotic-style dairy drinks and yoghurt beverages. Check the label rather than assuming health benefits."],["711-coconut","Coconut drinks","Drinks","Look for coconut water or coconut-based drinks in the chilled section. Compare added sugar and ingredients."],["711-coffee","All Café iced coffee","Drinks","Where the branch has an All Café counter, try iced coffee and ask about sweetness or milk choices."],["711-icecream","Local ice cream flavours","Sweet snacks","Explore the freezer for coconut, tea or other local-inspired flavours. Some branches have soft serve; availability varies."],["711-eggs","Onsen-style eggs","Hot snacks","Look for packaged soft-cooked eggs in chilled or prepared-food sections. Follow storage and heating guidance on the package."],["711-congee","Rice porridge","Hot snacks","A warm convenience meal for a slower morning. Check the meat or seafood ingredients and ask staff whether heating is available."],["711-rice","Ready-made Thai rice meals","Hot snacks","Browse chilled rice meals with local sauces and toppings. Ask staff to heat if appropriate and check ingredients for dietary requirements."]])existing.push({id,title,kind:"seven",category,description,area:"any",weather:"any",pace:"short",mapQuery:"7-Eleven Phuket Thailand",guide:{tip:"Availability varies by branch. Check ingredients, allergens and halal certification if relevant.",sources:sevenSource}});
+// Additional source-page checked photo references. Generic food examples are explicitly labelled.
+const checkedPhotos={
+  "p-kata": [
+    [
+      "Kata Beach, Phuket.jpg",
+      "Keneckert",
+      "CC BY-SA 4.0",
+      "Kata Beach"
+    ],
+    [
+      "KATA BEACH 1.jpg",
+      "HutheMeow",
+      "CC BY-SA 4.0",
+      "Kata coastline"
+    ]
+  ],
+  "p-kamala": [
+    [
+      "Kamala beach.jpg",
+      "Govertvissers",
+      "CC BY-SA 3.0",
+      "Kamala Beach"
+    ]
+  ],
+  "p-nai-harn": [
+    [
+      "Phuket, Nai Harn beach.jpg",
+      "Phuket@photographer.net",
+      "CC BY 2.0",
+      "Nai Harn Beach"
+    ]
+  ],
+  "p-freedom": [
+    [
+      "20221108 Freedom Beach auf Phuket (1).jpg",
+      "Joachim Lutz",
+      "CC BY-SA 4.0",
+      "Freedom Beach"
+    ],
+    [
+      "20221108 Freedom Beach auf Phuket (2).jpg",
+      "Joachim Lutz",
+      "CC BY-SA 4.0",
+      "Beach and surrounding coastline"
+    ],
+    [
+      "20221108 Freedom Beach auf Phuket (3).jpg",
+      "Joachim Lutz",
+      "CC BY-SA 4.0",
+      "Another view of Freedom Beach"
+    ]
+  ],
+  "p-wat-chalong": [
+    [
+      "Phuket Thailand Wat-Chalong-01.jpg",
+      "CEphoto, Uwe Aranas",
+      "CC BY-SA 4.0",
+      "Wat Chalong"
+    ],
+    [
+      "Wat chalong.jpg",
+      "Lerdsuwa",
+      "CC BY-SA 3.0",
+      "Temple buildings"
+    ],
+    [
+      "Wat Chalong Phuket (one of the temples).jpg",
+      "Deepak-nsk",
+      "CC0 1.0",
+      "Temple complex"
+    ]
+  ],
+  "p-malin": [
+    [
+      "Phuket Malin Night Market.jpg",
+      "JULIANISME",
+      "CC BY-SA 4.0",
+      "Malin Night Market"
+    ]
+  ],
+  "sheet-20": [
+    [
+      "Phuket Weekend Market.jpg",
+      "Christophe95",
+      "CC BY-SA 4.0",
+      "Thalang Road walking market"
+    ],
+    [
+      "Phuket Weekend Market 02.jpg",
+      "Christophe95",
+      "CC BY-SA 4.0",
+      "Sunday market scene"
+    ]
+  ],
+  "sheet-3": [
+    [
+      "Arrival to airport Phuket 11 feb'2013 - panoramio.jpg",
+      "shapurma",
+      "CC BY 3.0",
+      "Aircraft approaching near Mai Khao (2013)"
+    ]
+  ],
+  "thai-hua": [
+    [
+      "Phuket Thai Hua School.jpg",
+      "EasyKL",
+      "CC BY-SA 4.0",
+      "Thai Hua Museum building"
+    ],
+    [
+      "Phuket Thai Hua School (I).jpg",
+      "Supanut Arunoprayote",
+      "CC BY 4.0",
+      "Historic school architecture"
+    ]
+  ],
+  "sheet-27": [
+    [
+      "Promthep Cape Phuket.jpg",
+      "Christophe95",
+      "CC BY-SA 4.0",
+      "Promthep Cape"
+    ],
+    [
+      "Phuket Promthep Cape.jpg",
+      "Ahoerstemeier",
+      "CC BY-SA 3.0",
+      "Headland view"
+    ]
+  ],
+  "food-3": [
+    [
+      "Bua loi - 2009-08-01 - 001.jpg",
+      "Alpha",
+      "CC BY-SA 2.0",
+      "Bua loi dessert"
+    ]
+  ],
+  "food-6": [
+    [
+      "Khanom khrok.jpg",
+      "Takeaway",
+      "CC BY-SA 3.0",
+      "Thai coconut pancakes"
+    ],
+    [
+      "Khanom Krok.jpg",
+      "Boonlert",
+      "CC0 1.0",
+      "Khanom krok"
+    ]
+  ],
+  "food-16": [
+    [
+      "Foi thong.jpg",
+      "Takeaway",
+      "CC BY-SA 3.0",
+      "Golden egg-yolk threads"
+    ]
+  ],
+  "food-17": [
+    [
+      "33 - kanom buang.jpg",
+      "Susan Slater",
+      "CC BY-SA 4.0",
+      "Thai crispy crepes (Bangkok)"
+    ]
+  ],
+  "food-18": [
+    [
+      "Luk Chup Thailand.jpg",
+      "Aqilla Rahmi",
+      "CC BY 4.0",
+      "Example of fruit-shaped mung bean sweets"
+    ]
+  ],
+  "food-2": [
+    [
+      "Mango Sticky Rice and Thai Milk tea.jpg",
+      "Kenamparo",
+      "CC BY-SA 4.0",
+      "Mango sticky rice and Thai milk tea"
+    ]
+  ],
+  "711-onigiri": [
+    [
+      "Japanese rice balls (onigiri).jpg",
+      "Tednmiki",
+      "CC BY-SA 3.0",
+      "Food example only — not 7-Eleven packaging"
+    ]
+  ],
+  "711-thaitea": [
+    [
+      "Mango Sticky Rice and Thai Milk tea.jpg",
+      "Kenamparo",
+      "CC BY-SA 4.0",
+      "Thai milk tea — serving example, not 7-Eleven packaging"
+    ]
+  ],
+  "p-7eleven": [
+    [
+      "7-Eleven, Pattaya, Thailand.jpg",
+      "OmiAsad",
+      "CC BY-SA 4.0",
+      "Example Thai 7-Eleven storefront (Pattaya)"
+    ]
+  ]
+};
+for(const item of existing){if(checkedPhotos[item.id]){item.gallery=checkedPhotos[item.id];delete item.photo;}}
 window.PHUKET_DAY_TEMPLATES=[{"id":"south","title":"South coast & sunset","summary":"Beach, three-bay viewpoint and sunset at the southern tip.","ids":["p-kata","sheet-7","p-nai-harn","sheet-27"],"weather":"sunny"},{"id":"culture","title":"Old Town & culture","summary":"Temple, heritage streets and an optional Sunday market.","ids":["p-wat-chalong","oldtown-stroll","thai-hua","sheet-20"],"weather":"any"},{"id":"island","title":"Phi Phi adventure","summary":"A full-day boat excursion with a relaxed evening.","ids":["sheet-19"],"weather":"sunny"},{"id":"bay","title":"Phang Nga Bay adventure","summary":"A scenic boat day with potential canoeing and limestone scenery.","ids":["sheet-18"],"weather":"sunny"},{"id":"rain","title":"Rainy day escape","summary":"Indoor aquarium, shopping and a massage.","ids":["sheet-30","central-mall","p-massage"],"weather":"rainy"}];
 })();
