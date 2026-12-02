@@ -136,28 +136,27 @@ function available(item,i){if(!item.openDays||!item.openDays.length)return true;
 function daysText(item){return item.openDays?.map(n=>DAYS[n]).join(" · ")||"Check venue hours"}
 function weatherMatch(item,condition){if(!condition||condition==="all")return true;return item.weather==="any"||(condition==="sunny"&&item.weather==="sunny")||(condition==="rainy"&&item.weather==="rainy")}
 function weatherLabel(x){return x.weather==="rainy"?"☔ Indoor-friendly":x.weather==="sunny"?"☀️ Outdoors":"🌤️ Flexible"}
-function iconFor(x){return x.kind==="try"?"🥭":x.kind==="buy"?"🛍️":({"Beaches":"🏖️","Islands":"⛵","Markets":"🏮","Family":"🎡","Culture":"🏛️","Wellness":"💆","Views":"🌅","Food & cafés":"🍜","Shopping":"🛍️"})[x.category]||"🌴"}
-function photoOf(item){if(media[item.id]?.url)return media[item.id];if(Array.isArray(item.photo)){const f=encodeURIComponent(item.photo[0].replaceAll(" ","_"));return {url:"https://commons.wikimedia.org/wiki/Special:FilePath/"+f+"?width=800",source:"https://commons.wikimedia.org/wiki/File:"+f,credit:item.photo[1]+" · "+item.photo[2],suggested:false}}return null}
-function picture(item){const p=photoOf(item),fallback=iconFor(item);if(!p)return '<div class="card-image" data-photo="'+E(item.id)+'" aria-label="Image reference not available">'+fallback+'</div>';
-return '<div class="card-image" data-photo="'+E(item.id)+'"><img loading="lazy" decoding="async" src="'+E(p.url)+'" alt="Reference image for '+E(item.title)+'" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span hidden>'+fallback+'</span>'+(p.source?'<a class="img-note" target="_blank" rel="noopener noreferrer" title="'+E(p.credit||"Photo source")+'" href="'+E(p.source)+'">'+(p.suggested?"Illustrative photo ↗":"Photo credit ↗")+'</a>':"")+'</div>'}
-const photoSearchQueue=[],photoPending=new Set();let photoActive=0,observer=null;
-function photoTerm(a){return a.kind==="try"?a.title+" Thai dessert":a.title+" Phuket Thailand"}
-function imageScore(filename,query){const f=String(filename).replace(/^File:/,"").replaceAll("_"," ").toLowerCase();const words=query.toLowerCase().split(/[^a-z0-9]+/).filter(s=>s.length>=3&&!["thai","thailand","phuket","island","beach","photo","dessert"].includes(s));if(!words.length)return 0;return words.filter(s=>f.includes(s)).length/words.length}
-async function searchPhoto(id){
-const a=BY_ID.get(id);if(!a||photoOf(a)||a.kind==="buy")return;
-const term=photoTerm(a),url=new URL("https://commons.wikimedia.org/w/api.php");
-for(const [key,value] of Object.entries({action:"query",generator:"search",gsrsearch:term,gsrnamespace:6,gsrlimit:10,prop:"imageinfo",iiprop:"url|mime|extmetadata",iiurlwidth:700,format:"json",origin:"*"}))url.searchParams.set(key,String(value));
-const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),8500);
-let data;try{const response=await fetch(url,{signal:controller.signal});if(!response.ok)return;data=await response.json()}finally{clearTimeout(timeout)}
-const matches=Object.values(data.query?.pages||{}).map(p=>{const info=p.imageinfo?.[0];return {info,score:imageScore(p.title,term),lic:String(info?.extmetadata?.LicenseShortName?.value||"")}}).filter(x=>x.info?.thumburl?.startsWith("https://")&&x.info?.mime?.startsWith("image/")&&/CC0|CC BY|Public domain|GFDL/i.test(x.lic)&&x.score>=.5).sort((a,b)=>b.score-a.score);
-if(!matches.length)return;const best=matches[0],meta=best.info.extmetadata||{};
-media[id]={url:best.info.thumburl,source:best.info.descriptionurl,credit:String(meta.Artist?.value||"Wikimedia contributor").replace(/<[^>]*>/g," ").slice(0,80)+" · "+best.lic,suggested:true};
-try{localStorage.setItem(PHOTOS_KEY,JSON.stringify(media))}catch(_){}
-document.querySelectorAll('[data-photo="'+CSS.escape(id)+'"]').forEach(el=>{el.outerHTML=picture(a)});
+function iconFor(x){return ({try:"🥭",seven:"🏪",souvenir:"🎁",essential:"🧴"})[x.kind]||({"Beaches":"🏖️","Islands":"⛵","Markets":"🏮","Family":"🎡","Culture":"🏛️","Wellness":"💆","Views":"🌅","Food & cafés":"🍜","Shopping":"🛍️","Wildlife":"🐘"})[x.category]||"🌴"}
+function galleryOf(item){
+ const seen=new Set();return [...(item.gallery||[]),...(item.photo?[item.photo]:[])].filter(p=>Array.isArray(p)&&p[0]&&p[1]&&p[2]&&!seen.has(p[0])&&seen.add(p[0])).map(p=>{
+ const f=encodeURIComponent(p[0].replaceAll(" ","_")),m=/^CC BY(-SA)? ([234]\.0)$/.exec(p[2]);
+ return {url:"https://commons.wikimedia.org/wiki/Special:FilePath/"+f+"?width=800",source:"https://commons.wikimedia.org/wiki/File:"+f,credit:p[1],license:p[2],licenseUrl:m?"https://creativecommons.org/licenses/by"+(m[1]?"-sa":"")+"/"+m[2]+"/":p[2]==="CC0 1.0"?"https://creativecommons.org/publicdomain/zero/1.0/":"",caption:p[3]||item.title};
+ });
 }
-function queuePhoto(id){const a=BY_ID.get(id);if(!a||a.kind==="buy"||photoOf(a)||photoPending.has(id))return;photoPending.add(id);photoSearchQueue.push(id);pumpPhotos()}
-function pumpPhotos(){while(photoActive<2&&photoSearchQueue.length){const id=photoSearchQueue.shift();photoActive++;searchPhoto(id).catch(()=>{}).finally(()=>{photoActive--;setTimeout(pumpPhotos,200)})}}
-function watchPhotos(){observer?.disconnect();const els=[...document.querySelectorAll("[data-photo]")];if(!("IntersectionObserver" in window)){els.slice(0,8).forEach(x=>queuePhoto(x.dataset.photo));return}observer=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){queuePhoto(e.target.dataset.photo);observer.unobserve(e.target)}})},{rootMargin:"170px"});els.forEach(el=>observer.observe(el))}
+function photoOf(item){return galleryOf(item)[0]||null}
+function picture(item){const p=photoOf(item);return '<div class="card-image">'+(p?'<img loading="lazy" decoding="async" src="'+E(p.url)+'" alt="'+E(p.caption)+'" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span hidden>'+iconFor(item)+'</span><a class="img-note" target="_blank" rel="noopener noreferrer" title="'+E(p.credit+" · "+p.license)+'" href="'+E(p.source)+'">Photo credit ↗</a>':'<span aria-label="No verified photograph yet">'+iconFor(item)+'</span>')+'</div>'}
+function gallery(a){const ps=galleryOf(a);return ps.length?'<div class="guide-gallery" tabindex="0" aria-label="Swipe through photos">'+ps.map(p=>'<figure><div class="gallery-frame"><img loading="lazy" decoding="async" src="'+E(p.url)+'" alt="'+E(p.caption)+'" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span hidden>Photo unavailable</span></div><figcaption><strong>'+E(p.caption)+'</strong><br><a href="'+E(p.source)+'" target="_blank" rel="noopener noreferrer">'+E(p.credit)+'</a> · '+(p.licenseUrl?'<a href="'+E(p.licenseUrl)+'" target="_blank" rel="noopener noreferrer">'+E(p.license)+'</a>':E(p.license))+' · Wikimedia Commons</figcaption></figure>').join("")+'</div>'+(ps.length>1?'<p class="note">Swipe for '+ps.length+' photos →</p>':""):'<div class="big-image guide-placeholder">'+iconFor(a)+'<span>Photo coming soon</span></div>'}
+const AFF=window.PHUKET_AFFILIATES||{providers:[],tours:{}};
+function secureUrl(raw){try{const u=new URL(raw);return u.protocol==="https:"&&!u.username&&!u.password?u.href:""}catch(_){return ""}}
+function bookingLinks(item){if(!AFF.tours?.[item.id]&&!AFF.providers?.some(p=>p.links?.[item.id]))return [];return (AFF.providers||[]).filter(p=>p.enabled&&typeof p.name==="string").map(p=>{let url=p.links?.[item.id]||"";if(!url&&typeof p.urlTemplate==="string"&&p.urlTemplate)url=p.urlTemplate.replaceAll("{query}",encodeURIComponent(item.title+" Phuket")).replaceAll("{id}",encodeURIComponent(item.id));if(typeof url!=="string"||/[{}]/.test(url))return null;url=secureUrl(url);return url?{name:p.name,url}:null}).filter(Boolean)}
+function bookingBlock(a){const styles=AFF.tours?.[a.id]||[],links=bookingLinks(a);if(!styles.length&&!links.length)return "";return '<section class="guide-section booking-section"><h3>Explore tour options</h3>'+(styles.length?'<ul>'+styles.map(s=>'<li>'+E(s)+'</li>').join("")+'</ul>':"")+(links.length?'<p class="note">Affiliate disclosure: we may earn a commission if you book through these links.</p><div class="row wrap">'+links.map(l=>'<a class="btn primary" href="'+E(l.url)+'" target="_blank" rel="sponsored noopener noreferrer">View on '+E(l.name)+' ↗</a>').join("")+'</div>':'<a class="btn" href="'+E("https://www.google.com/search?q="+encodeURIComponent(a.title+" Phuket tours"))+'" target="_blank" rel="noopener noreferrer">Compare tours ↗</a><p class="note">Independent search; no affiliate links configured yet.</p>')+'<p class="note">Check availability, prices and inclusions with the operator. Nothing is booked here.</p></section>'}
+function guideDetails(a){const g=a.guide||{},duration=g.duration||(a.pace==="full"?"Full day":a.pace==="half"?"Half day":"Flexible stop");const section=(title,items,ordered=false)=>items?.length?'<section class="guide-section"><h3>'+title+'</h3><'+(ordered?"ol":"ul")+'>'+items.map(x=>'<li>'+E(x)+'</li>').join("")+'</'+(ordered?"ol":"ul")+'></section>':"";return '<p class="guide-duration"><strong>Time to allow:</strong> '+E(duration)+'</p>'+section("Highlights",g.highlights)+section("Typical itinerary",g.steps,true)+(g.steps?.length?'<p class="note">Example only. Stops and order vary by operator and conditions.</p>':"")+(g.tip?'<section class="guide-section"><h3>Good to know</h3><p>'+E(g.tip)+'</p></section>':"")+bookingBlock(a)+(g.sources?.length?'<details class="guide-sources"><summary>Research & further reading</summary><ul>'+g.sources.filter(s=>secureUrl(s[1])).map(s=>'<li><a target="_blank" rel="noopener noreferrer" href="'+E(s[1])+'">'+E(s[0])+' ↗</a></li>').join("")+'</ul></details>':"")}
+function watchPhotos(){}
+const TRIED_KEY="phuket-seven-tried-v1";let tried=new Set();try{const v=JSON.parse(localStorage.getItem(TRIED_KEY)||"[]");if(Array.isArray(v))tried=new Set(v.filter(id=>BY_ID.get(id)?.kind==="seven"))}catch(_){}
+function toggleTried(id){if(BY_ID.get(id)?.kind!=="seven")return;if(tried.has(id))tried.delete(id);else tried.add(id);try{localStorage.setItem(TRIED_KEY,JSON.stringify([...tried]))}catch(_){}render();notify(tried.has(id)?"Added to your 7-Eleven discoveries":"Marked as not tried")}
+const TEMPLATES=window.PHUKET_DAY_TEMPLATES||[];
+function templatePanel(inDay=false){return '<section class="template-section"><div class="section-heading"><div><div class="eyebrow">Ready-made inspiration</div><h3>Sample day itineraries</h3><p class="muted small">Pick a starting point, then make it your own.</p></div></div><div class="template-grid">'+TEMPLATES.map(t=>'<article class="panel template-card">'+picture(BY_ID.get(t.ids[0]))+'<div class="template-body"><h3>'+E(t.title)+'</h3><p>'+E(t.summary)+'</p><p class="note">'+t.ids.map(id=>E(BY_ID.get(id)?.title)).join(" · ")+'</p><button class="btn sm" data-template="'+E(t.id)+'" data-template-mode="'+(inDay?"apply":"save")+'">'+(inDay?"Add to Day "+(selectedDay+1):"Save these ideas")+'</button></div></article>').join("")+'</div></section>'}
+function useTemplate(id,mode){const t=TEMPLATES.find(x=>x.id===id);if(!t)return;if(mode==="apply"){const excluded=t.ids.filter(id=>!available(BY_ID.get(id),selectedDay));const ids=t.ids.filter(id=>!excluded.includes(id)),existing=state.plan[selectedDay]||[];if(unique([...existing,...ids]).length>24){notify("Too many stops for one day.");return}if(existing.length&&!confirm("Add these ideas to the existing day? Your current stops will be kept."))return;state.plan[selectedDay]=unique([...existing,...ids]);state.saved=unique([...state.saved,...ids]);if(t.weather!=="any")state.conditions[selectedDay]=t.weather;store();render();notify(excluded.length?"Added available stops. Skipped market on the wrong day.":"Added template to Day "+(selectedDay+1))}else{state.saved=unique([...state.saved,...t.ids]);store();render();notify("Template ideas saved. Choose when to plan them.")}}
 function isSaved(id){return state.saved.includes(id)}
 function plannedCount(){return Object.values(state.plan).reduce((sum,a)=>sum+(a?.length||0),0)}
 function render(){
@@ -167,7 +166,7 @@ const badge=$("header-count");if(badge)badge.textContent=plannedCount();
 $("main").innerHTML=shareBanner()+(state.page==="explore"?renderExplore():state.page==="day"?renderDay():renderTrip());
 watchPhotos();
 }
-function kinds(){return [{key:"do",label:"🌴 Things to do"},{key:"try",label:"🥭 Food to try"},{key:"buy",label:"🛍️ Things to buy"}]}
+function kinds(){return [{key:"do",label:"🌴 Things to do"},{key:"try",label:"🥭 Food & drinks"},{key:"seven",label:"🏪 7-Eleven must-tries"},{key:"souvenir",label:"🎁 Souvenirs"},{key:"essential",label:"🧴 Holiday essentials"}]}
 function categories(){return unique(ITEMS.filter(x=>x.kind===filter.kind).map(x=>x.category)).sort()}
 function exploreItems(){return ITEMS.filter(x=>{
 if(x.kind!==filter.kind)return false;
@@ -177,13 +176,13 @@ if(!weatherMatch(x,filter.weather))return false;
 const terms=(x.title+" "+x.description+" "+x.category+" "+areaName(x.area)).toLowerCase();return !filter.search||terms.includes(filter.search.toLowerCase())
 }).sort((a,b)=>Number(isSaved(b.id))-Number(isSaved(a.id))||Number(a.area===state.stay)-Number(b.area===state.stay)||a.title.localeCompare(b.title))}
 function card(item){
-const saved=isSaved(item.id);
+const saved=isSaved(item.id),photos=galleryOf(item);
 return '<article class="panel card"><div>'+picture(item)+'</div><div class="card-body">'+
 '<div class="card-meta">'+E(item.category.toUpperCase())+' · '+E(item.area==="any"?"ANY AREA":areaName(item.area).toUpperCase())+'</div>'+
-'<h3 class="card-title">'+E(item.title)+'</h3>'+
+'<h3 class="card-title"><button class="title-link" data-detail="'+E(item.id)+'">'+E(item.title)+'</button></h3>'+
 '<p class="card-desc">'+E(item.description)+'</p>'+
 '<div class="row wrap"><span class="badge">'+E(weatherLabel(item))+'</span>'+(item.openDays?'<span class="badge">'+E(daysText(item))+'</span>':"")+'</div>'+
-'<div class="card-actions"><button class="btn sm '+(saved?"saved":"")+'" data-save="'+E(item.id)+'">'+(saved?"♥ Saved":"♡ Save idea")+'</button><button class="btn sm primary" data-add="'+E(item.id)+'">+ Day</button><button class="btn sm icon" data-detail="'+E(item.id)+'" aria-label="Details for '+E(item.title)+'">Details</button></div></div></article>';
+(item.kind==="seven"?'<button class="btn tried-btn '+(tried.has(item.id)?"saved":"")+'" data-tried="'+E(item.id)+'" aria-pressed="'+tried.has(item.id)+'">'+(tried.has(item.id)?"✓ Tried it":"○ Mark as tried")+'</button>':"")+(photos.length>1?'<p class="note">'+photos.length+' photos · open details</p>':"")+'<div class="card-actions"><button class="btn sm '+(saved?"saved":"")+'" data-save="'+E(item.id)+'">'+(saved?"♥ Saved":"♡ Save idea")+'</button><button class="btn sm primary" data-add="'+E(item.id)+'">+ Day</button><button class="btn sm icon" data-detail="'+E(item.id)+'" aria-label="Details for '+E(item.title)+'">Details</button></div></div></article>';
 }
 function renderExplore(){
 const list=exploreItems(),cats=categories();
@@ -195,7 +194,7 @@ return '<section><div class="section-heading"><div><div class="eyebrow">Discover
 '<div class="select-wrap"><label for="filter-weather">Weather</label><select class="filter-field" id="filter-weather"><option value="all">Any weather</option><option value="sunny" '+(filter.weather==="sunny"?"selected":"")+'>☀️ Sunny / outdoor</option><option value="rainy" '+(filter.weather==="rainy"?"selected":"")+'>☔ Rainy / indoor</option></select></div></div>'+
 '<div class="filter-row"><span class="small muted">Categories</span><button class="chip '+(filter.category==="all"?"active":"")+'" data-cat="all">All</button>'+cats.map(c=>'<button class="chip '+(filter.category===c?"active":"")+'" data-cat="'+E(c)+'">'+E(c)+'</button>').join("")+'</div></div>'+
 '<div class="row wrap" style="justify-content:space-between;margin-bottom:12px"><p class="muted small" id="results-count">'+list.length+' ideas to explore</p><button class="btn sm ghost" data-nav="day">Plan a day →</button></div>'+
-'<div class="cards" id="catalog-grid">'+list.map(card).join("")+'</div>'+(list.length?"":'<div class="panel empty"><h3>No matches yet</h3><p>Try another category, area or search.</p><button class="btn" data-clear-filters>Clear filters</button></div>')+'</section>';
+(filter.kind==="seven"?'<div class="seven-progress panel"><strong>7-Eleven challenge</strong><span>'+tried.size+' of '+ITEMS.filter(x=>x.kind==="seven").length+' discoveries tried</span><progress value="'+tried.size+'" max="'+ITEMS.filter(x=>x.kind==="seven").length+'"></progress><p class="note">Checklist stays in this browser. Check ingredients, allergens and halal certification; availability varies.</p></div>':"")+(filter.kind==="do"&&!filter.search&&filter.category==="all"&&filter.area==="all"&&filter.weather==="all"?templatePanel():"")+'<div class="cards" id="catalog-grid">'+list.map(card).join("")+'</div>'+(list.length?"":'<div class="panel empty"><h3>No matches yet</h3><p>Try another category, area or search.</p><button class="btn" data-clear-filters>Clear filters</button></div>')+'</section>';
 }
 function settings(){
 return '<aside class="panel builder-settings"><div class="eyebrow">Your trip settings</div><h3>Make it yours</h3>'+
@@ -211,7 +210,7 @@ return '<div class="day-tabs" role="group" aria-label="Choose holiday day">'+Arr
 function stopRow(id,i,index){
 const a=BY_ID.get(id);if(!a)return "";
 const flag=available(a,i)?"":'<span class="badge">⚠ Check market day</span>';
-return '<div class="stop"><span class="stop-num">'+(index+1)+'</span><div class="stop-main"><h4>'+E(a.title)+'</h4><p>'+E(a.category)+' · '+E(areaName(a.area))+' · '+E(weatherLabel(a))+' '+flag+'</p></div><div class="stop-actions"><button class="btn sm" data-move="'+E(id)+'" data-to="'+i+'" data-dir="-1" '+(index===0?"disabled":"")+' title="Move earlier">↑</button><button class="btn sm" data-move="'+E(id)+'" data-to="'+i+'" data-dir="1" '+(index===(state.plan[i]?.length||0)-1?"disabled":"")+' title="Move later">↓</button><button class="btn sm" data-remove="'+E(id)+'" data-from="'+i+'" aria-label="Remove '+E(a.title)+'">✕</button></div></div>';
+return '<div class="stop"><span class="stop-num">'+(index+1)+'</span><div class="stop-main"><h4>'+E(a.title)+'</h4><p>'+E(a.category)+' · '+E(areaName(a.area))+' · '+E(weatherLabel(a))+' '+flag+'</p></div><div class="stop-actions"><button class="btn sm" data-detail="'+E(id)+'">Info'+(bookingLinks(a).length?' / book':'')+'</button><button class="btn sm" data-move="'+E(id)+'" data-to="'+i+'" data-dir="-1" '+(index===0?"disabled":"")+' title="Move earlier">↑</button><button class="btn sm" data-move="'+E(id)+'" data-to="'+i+'" data-dir="1" '+(index===(state.plan[i]?.length||0)-1?"disabled":"")+' title="Move later">↓</button><button class="btn sm" data-remove="'+E(id)+'" data-from="'+i+'" aria-label="Remove '+E(a.title)+'">✕</button></div></div>';
 }
 function weatherToggle(i){return '<div class="button-group" role="group" aria-label="Weather options for day '+(i+1)+'"><button data-condition="sunny" data-cond-day="'+i+'" aria-pressed="'+(state.conditions[i]!=="rainy")+'">☀️ Sunny ideas</button><button data-condition="rainy" data-cond-day="'+i+'" aria-pressed="'+(state.conditions[i]==="rainy")+'">☔ Rainy ideas</button></div>'}
 function recommend(i){
@@ -234,7 +233,7 @@ const suggestions=recommend(i).slice(0,6);
 return '<section class="panel day-panel"><div class="eyebrow">Day '+(i+1)+' · '+E(dateLabel(i))+'</div><h3>Your day, your pace</h3>'+
 '<p class="muted small">Start with one main experience, then add an evening market, food stop or something relaxing if you feel like it.</p>'+
 '<div style="margin:12px 0 16px">'+weatherToggle(i)+'</div>'+
-'<h3 style="font-size:18px">Your picks <span class="muted">('+picks.length+')</span></h3>'+
+templatePanel(true)+'<h3 style="font-size:18px">Your picks <span class="muted">('+picks.length+')</span></h3>'+
 (picks.length?'<div class="day-stops">'+picks.map((id,j)=>stopRow(id,i,j)).join("")+'</div>':'<div class="tip-banner"><strong>Nothing scheduled.</strong> Explore first and add what you love, or choose from the ideas below. We won’t fill your day automatically.</div>')+
 (full&&picks.length>1?'<div class="callout">You have a full-day outing plus extra plans. Consider leaving the evening open.</div>':"")+
 '<div class="row wrap" style="margin:15px 0"><button class="btn primary sm" data-nav="explore">+ Explore more</button><a href="'+E(maps((state.hotel||areaName(state.stay))+" Phuket Thailand"))+'" target="_blank" rel="noopener noreferrer" class="btn sm">View area on Google Maps ↗</a></div>'+
@@ -278,8 +277,8 @@ const dayOptions=Array.from({length:state.days},(_,i)=>'<option value="'+i+'" '+
 const heading=mode==="choose"?"Choose a day for "+a.title:a.title;
 $("dialog-content").innerHTML='<div class="dialog-body">'+
 '<div class="dialog-head"><div><div class="eyebrow">'+(mode==="choose"?"Add to your itinerary":E(a.category))+'</div><h2>'+E(heading)+'</h2></div><button class="btn icon sm" data-close aria-label="Close dialog">✕</button></div>'+
-(mode==="choose"?"":'<div class="big-image">'+(photoOf(a)?'<img src="'+E(photoOf(a).url)+'" alt="Reference image for '+E(a.title)+'">':iconFor(a))+'</div>')+
-'<p>'+E(a.description)+'</p>'+
+(mode==="choose"?"":gallery(a))+
+'<p>'+E(a.description)+'</p>'+(mode==="choose"?"":guideDetails(a))+
 '<p class="muted small">'+E(areaName(a.area))+' · '+E(weatherLabel(a))+(a.openDays?" · Usually "+E(daysText(a)):"")+' · '+(a.pace==="full"?"Full day":a.pace==="half"?"Allow half a day":"Flexible stop")+'</p>'+
 (a.openDays?'<div class="callout">Market days are based on published schedules and can change. Check before travelling.</div>':"")+
 '<div class="field" style="margin-top:16px"><label for="pick-day">Add to which day?</label><select id="pick-day">'+dayOptions+'</select></div>'+
@@ -351,9 +350,11 @@ if(hit("[data-adopt-share]")){adoptShare();return}
 if(hit("[data-restore-trip]")){restoreOwnTrip();return}
 if(hit("[data-dismiss-share]")){shareError="";stripShareLink();render();return}
 if(a=hit("[data-nav]")){navigate(a.dataset.nav);return}
-if(a=hit("[data-kind]")){filter.kind=a.dataset.kind;filter.category="all";render();return}
+if(a=hit("[data-kind]")){filter.kind=a.dataset.kind;filter.category="all";filter.area="all";filter.weather="all";filter.search="";render();return}
 if(a=hit("[data-cat]")){filter.category=a.dataset.cat;render();return}
-if(a=hit("[data-save]")){saveIdea(a.dataset.save);return}
+if(a=hit("[data-tried]")){toggleTried(a.dataset.tried);return}
+ if(a=hit("[data-template]")){useTemplate(a.dataset.template,a.dataset.templateMode);return}
+ if(a=hit("[data-save]")){saveIdea(a.dataset.save);return}
 if(a=hit("[data-detail]")){detail(a.dataset.detail);return}
 if(a=hit("[data-add]")){detail(a.dataset.add,"choose");return}
 if(a=hit("[data-confirm-add]")){addToDay(a.dataset.confirmAdd,Number($("pick-day")?.value||0));return}
@@ -384,5 +385,5 @@ function delegatedInput(e){const t=e.target;if(t.id==="explore-search"){const st
 document.addEventListener("click",delegatedClick);document.addEventListener("change",delegatedChange);document.addEventListener("input",delegatedInput);
 $("details").addEventListener("click",e=>{if(e.target===$("details"))$("details").close()});
 render();
-window.__phuketTest={items:ITEMS,area:AREAS,state:()=>structured(state),normalise,available,weatherMatch,recommend,build,addToDay,remove,move,dateOf,open:id=>detail(id),setState:s=>{state=normalise(s);render()},render,saveIdea,itineraryText,exploreItems,photoOf,packShare,unpackShare,isSharedPreview:()=>sharedPreview,adoptShare,restoreOwnTrip};
+window.__phuketTest={bookingLinks,galleryOf,useTemplate,items:ITEMS,area:AREAS,state:()=>structured(state),normalise,available,weatherMatch,recommend,build,addToDay,remove,move,dateOf,open:id=>detail(id),setState:s=>{state=normalise(s);render()},render,saveIdea,itineraryText,exploreItems,photoOf,packShare,unpackShare,isSharedPreview:()=>sharedPreview,adoptShare,restoreOwnTrip};
 })();
