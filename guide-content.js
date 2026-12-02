@@ -238,5 +238,65 @@ const checkedPhotos={
   ]
 };
 for(const item of existing){if(checkedPhotos[item.id]){item.gallery=checkedPhotos[item.id];delete item.photo;}}
+// Additional Commons references: source-page title, creator and licence checked; not locally hosted.
+const furtherPhotos={
+  "sheet-13": [
+    [
+      "Chillva Market Stage.jpg",
+      "JULIANISME",
+      "CC BY-SA 4.0",
+      "Chillva Market stage (2025)"
+    ]
+  ],
+  "sheet-6": [
+    [
+      "Karon Beach, Phuket.jpg",
+      "yeowatzup",
+      "CC BY 2.0",
+      "Karon Beach (2006)"
+    ]
+  ],
+  "p-naka": [
+    [
+      "Rawai beach (1).jpg",
+      "Wolfgang Holzem",
+      "CC BY-SA 4.0",
+      "Rawai Beach (2010)"
+    ]
+  ],
+  "food-11": [
+    [
+      "Khanom Thuai.jpg",
+      "Phuritapop",
+      "CC BY-SA 4.0",
+      "Thai coconut milk custard"
+    ]
+  ],
+  "food-5": [
+    [
+      "Tub tim krob in Singapore - 20050520.jpg",
+      "Chensiyuan at English Wikipedia",
+      "CC BY-SA 3.0",
+      "Red rubies dessert — serving example photographed in Singapore"
+    ]
+  ],
+  "food-15": [
+    [
+      "Khanom chan.jpg",
+      "Jane and Xuan",
+      "CC0 1.0",
+      "Khanom chan layered sweet"
+    ]
+  ],
+  "sheet-21": [
+    [
+      "View of Phuket Town.jpg",
+      "Christophe95",
+      "CC BY-SA 4.0",
+      "View from Rang Hill (2018)"
+    ]
+  ]
+};
+for(const item of existing){if(furtherPhotos[item.id])item.gallery=[...(item.gallery||[]),...furtherPhotos[item.id]];}
 window.PHUKET_DAY_TEMPLATES=[{"id":"south","title":"South coast & sunset","summary":"Beach, three-bay viewpoint and sunset at the southern tip.","ids":["p-kata","sheet-7","p-nai-harn","sheet-27"],"weather":"sunny"},{"id":"culture","title":"Old Town & culture","summary":"Temple, heritage streets and an optional Sunday market.","ids":["p-wat-chalong","oldtown-stroll","thai-hua","sheet-20"],"weather":"any"},{"id":"island","title":"Phi Phi adventure","summary":"A full-day boat excursion with a relaxed evening.","ids":["sheet-19"],"weather":"sunny"},{"id":"bay","title":"Phang Nga Bay adventure","summary":"A scenic boat day with potential canoeing and limestone scenery.","ids":["sheet-18"],"weather":"sunny"},{"id":"rain","title":"Rainy day escape","summary":"Indoor aquarium, shopping and a massage.","ids":["sheet-30","central-mall","p-massage"],"weather":"rainy"}];
 })();
