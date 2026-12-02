@@ -41,3 +41,6 @@ Help travellers **discover what Phuket offers first**, choose experiences that a
 - Templates add rather than replace a day; incompatible market days are omitted with a notice.
 - affiliate.js is the configuration for public booking URLs. Add any provider with name, enabled:true, links:{"sheet-19":"https://...approved affiliate deep link..."} or a provider-approved urlTemplate with {query} and/or {id}. Exact links override templates. Do not store API secrets. HTTPS links are disclosed; providers are disabled until configured.
 - Photos are lazy-loaded from Commons, no live search API or copied travel-provider photographs. Offline images are not guaranteed.
+
+## Photo library workflow
+Use the development-only `tools/photo-library.cjs` CLI or GitHub Actions Photo discovery. It reads the complete catalog, searches Commons and optionally Openverse, and creates an HTML review and JSON candidates list. No candidate can be published without an explicit review of source rights, attribution, relevance, caption and exact/illustrative status. Approved files are compressed to locally hosted WebP, with attribution and transformation notices in `photo-library.js`. No automated image search is performed by the public site. Existing remote photo references remain until audited or replaced. See `docs/photo-library.md`.
