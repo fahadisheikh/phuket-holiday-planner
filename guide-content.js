@@ -298,5 +298,125 @@ const furtherPhotos={
   ]
 };
 for(const item of existing){if(furtherPhotos[item.id])item.gallery=[...(item.gallery||[]),...furtherPhotos[item.id]];}
+// December 3 editorial review: original file visually inspected; source and licence checked.
+const reviewedBatch={
+  "sheet-34": [
+    [
+      "Isla Khai Nok, Tailandia, 2013-08-19, DD 01.JPG",
+      "Diego Delso, delso.photo",
+      "CC BY-SA 3.0",
+      "Khai Nok Island from the sea (2013)"
+    ],
+    [
+      "Isla Khai Nok, Tailandia, 2013-08-19, DD 04.JPG",
+      "Diego Delso, delso.photo",
+      "CC BY-SA 3.0",
+      "Khai Nok rocky coast (2013)"
+    ]
+  ],
+  "p-kata-noi": [
+    [
+      "Kata Noi - panoramio.jpg",
+      "Jacek Lesniowski",
+      "CC BY-SA 3.0",
+      "Sunset at Kata Noi (2011)"
+    ]
+  ],
+  "food-7": [
+    [
+      "Roti kluai khai chiang mai 04.jpg",
+      "Takeaway",
+      "CC BY-SA 3.0",
+      "Banana and egg roti, serving example from Chiang Mai"
+    ]
+  ],
+  "food-8": [
+    [
+      "Khao niao sangkhaya.JPG",
+      "Takeaway",
+      "CC BY-SA 3.0",
+      "Sticky rice with egg and coconut custard"
+    ]
+  ],
+  "food-9": [
+    [
+      "Coconut Ice Cream, Bangkok.jpg",
+      "Anilakeo",
+      "CC BY-SA 4.0",
+      "Coconut ice cream in a coconut shell, serving example from Bangkok"
+    ]
+  ],
+  "food-12": [
+    [
+      "Sangkhaya fak thong.JPG",
+      "Takeaway",
+      "CC BY-SA 3.0",
+      "Pumpkin with egg and coconut custard, serving example from Chiang Mai"
+    ]
+  ],
+  "b-spice": [
+    [
+      "Green curry ingredients.jpg",
+      "FotoosVanRobin",
+      "CC BY-SA 2.0",
+      "Ingredients for Thai green curry paste — illustrative, not retail packaging"
+    ]
+  ],
+  "sheet-7": [
+    [
+      "Karon View Point 01.jpg",
+      "ADwarf",
+      "Public domain",
+      "Karon Viewpoint entrance sign (2010)"
+    ]
+  ],
+  "p-kata": [
+    [
+      "Kata Beach view.jpg",
+      "HutheMeow",
+      "CC BY-SA 4.0",
+      "Kata Beach and Ko Pu island (2018)"
+    ]
+  ],
+  "sheet-11": [
+    [
+      "Panorama of Southern Phuket - Nai Harn, Ya Nui, Ao Sane beach and Promthep Cape. October 2019 (48868685346).jpg",
+      "Phuket@photographer.net",
+      "CC BY 2.0",
+      "Southern Phuket coastal panorama including Ao Sane area (2019)"
+    ]
+  ],
+  "sheet-35": [
+    [
+      "Panorama of Southern Phuket - Nai Harn, Ya Nui, Ao Sane beach and Promthep Cape. October 2019 (48868685346).jpg",
+      "Phuket@photographer.net",
+      "CC BY 2.0",
+      "Southern Phuket coastal panorama, not an underwater view (2019)"
+    ]
+  ],
+  "sheet-17": [
+    [
+      "Jungceylon Shopping Center.jpg",
+      "Christophe95",
+      "CC BY-SA 4.0",
+      "Jungceylon fountain and shopping complex (2018)"
+    ],
+    [
+      "Jungceylon Patong Thajsko 2018 2.jpg",
+      "Karelj",
+      "CC BY-SA 4.0",
+      "Jungceylon at night (2018)"
+    ]
+  ],
+  "patong-ent": [
+    [
+      "Jungceylon Shopping Center.jpg",
+      "Christophe95",
+      "CC BY-SA 4.0",
+      "Jungceylon shopping complex, venue reference (2018)"
+    ]
+  ]
+};
+for(const item of existing){if(reviewedBatch[item.id])item.gallery=[...reviewedBatch[item.id],...(item.gallery||[])];}
 window.PHUKET_DAY_TEMPLATES=[{"id":"south","title":"South coast & sunset","summary":"Beach, three-bay viewpoint and sunset at the southern tip.","ids":["p-kata","sheet-7","p-nai-harn","sheet-27"],"weather":"sunny"},{"id":"culture","title":"Old Town & culture","summary":"Temple, heritage streets and an optional Sunday market.","ids":["p-wat-chalong","oldtown-stroll","thai-hua","sheet-20"],"weather":"any"},{"id":"island","title":"Phi Phi adventure","summary":"A full-day boat excursion with a relaxed evening.","ids":["sheet-19"],"weather":"sunny"},{"id":"bay","title":"Phang Nga Bay adventure","summary":"A scenic boat day with potential canoeing and limestone scenery.","ids":["sheet-18"],"weather":"sunny"},{"id":"rain","title":"Rainy day escape","summary":"Indoor aquarium, shopping and a massage.","ids":["sheet-30","central-mall","p-massage"],"weather":"rainy"}];
 })();
