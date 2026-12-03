@@ -1,0 +1,279 @@
+{
+  "items": [
+    {
+      "id": "sheet-34",
+      "candidates": [
+        {
+          "provider": "Wikimedia Commons",
+          "title": "Isla Khai Nok, Tailandia, 2013-08-19, DD 01.JPG",
+          "creator": "Diego Delso, delso.photo",
+          "license": "CC BY-SA 3.0",
+          "caption": "Khai Nok Island from the sea (2013)",
+          "source": "https://commons.wikimedia.org/wiki/File:Isla_Khai_Nok%2C_Tailandia%2C_2013-08-19%2C_DD_01.JPG",
+          "image": "https://upload.wikimedia.org/wikipedia/commons/4/45/Isla_Khai_Nok%2C_Tailandia%2C_2013-08-19%2C_DD_01.JPG",
+          "preview": "https://upload.wikimedia.org/wikipedia/commons/4/45/Isla_Khai_Nok%2C_Tailandia%2C_2013-08-19%2C_DD_01.JPG",
+          "approved": true,
+          "reviewedSource": true,
+          "reviewedRights": true,
+          "depiction": "exact"
+        },
+        {
+          "provider": "Wikimedia Commons",
+          "title": "Isla Khai Nok, Tailandia, 2013-08-19, DD 04.JPG",
+          "creator": "Diego Delso, delso.photo",
+          "license": "CC BY-SA 3.0",
+          "caption": "Khai Nok rocky coast (2013)",
+          "source": "https://commons.wikimedia.org/wiki/File:Isla_Khai_Nok%2C_Tailandia%2C_2013-08-19%2C_DD_04.JPG",
+          "image": "https://upload.wikimedia.org/wikipedia/commons/4/49/Isla_Khai_Nok%2C_Tailandia%2C_2013-08-19%2C_DD_04.JPG",
+          "preview": "https://upload.wikimedia.org/wikipedia/commons/4/49/Isla_Khai_Nok%2C_Tailandia%2C_2013-08-19%2C_DD_04.JPG",
+          "approved": true,
+          "reviewedSource": true,
+          "reviewedRights": true,
+          "depiction": "exact"
+        }
+      ]
+    },
+    {
+      "id": "p-kata-noi",
+      "candidates": [
+        {
+          "provider": "Wikimedia Commons",
+          "title": "Kata Noi - panoramio.jpg",
+          "creator": "Jacek Lesniowski",
+          "license": "CC BY-SA 3.0",
+          "caption": "Sunset at Kata Noi (2011)",
+          "source": "https://commons.wikimedia.org/wiki/File:Kata_Noi_-_panoramio.jpg",
+          "image": "https://upload.wikimedia.org/wikipedia/commons/4/40/Kata_Noi_-_panoramio.jpg",
+          "preview": "https://upload.wikimedia.org/wikipedia/commons/4/40/Kata_Noi_-_panoramio.jpg",
+          "approved": true,
+          "reviewedSource": true,
+          "reviewedRights": true,
+          "depiction": "exact"
+        }
+      ]
+    },
+    {
+      "id": "food-7",
+      "candidates": [
+        {
+          "provider": "Wikimedia Commons",
+          "title": "Roti kluai khai chiang mai 04.jpg",
+          "creator": "Takeaway",
+          "license": "CC BY-SA 3.0",
+          "caption": "Banana and egg roti, serving example from Chiang Mai",
+          "source": "https://commons.wikimedia.org/wiki/File:Roti_kluai_khai_chiang_mai_04.jpg",
+          "image": "https://upload.wikimedia.org/wikipedia/commons/4/47/Roti_kluai_khai_chiang_mai_04.jpg",
+          "preview": "https://upload.wikimedia.org/wikipedia/commons/4/47/Roti_kluai_khai_chiang_mai_04.jpg",
+          "approved": true,
+          "reviewedSource": true,
+          "reviewedRights": true,
+          "depiction": "illustrative"
+        }
+      ]
+    },
+    {
+      "id": "food-8",
+      "candidates": [
+        {
+          "provider": "Wikimedia Commons",
+          "title": "Khao niao sangkhaya.JPG",
+          "creator": "Takeaway",
+          "license": "CC BY-SA 3.0",
+          "caption": "Sticky rice with egg and coconut custard",
+          "source": "https://commons.wikimedia.org/wiki/File:Khao_niao_sangkhaya.JPG",
+          "image": "https://upload.wikimedia.org/wikipedia/commons/2/24/Khao_niao_sangkhaya.JPG",
+          "preview": "https://upload.wikimedia.org/wikipedia/commons/2/24/Khao_niao_sangkhaya.JPG",
+          "approved": true,
+          "reviewedSource": true,
+          "reviewedRights": true,
+          "depiction": "illustrative"
+        }
+      ]
+    },
+    {
+      "id": "food-9",
+      "candidates": [
+        {
+          "provider": "Wikimedia Commons",
+          "title": "Coconut Ice Cream, Bangkok.jpg",
+          "creator": "Anilakeo",
+          "license": "CC BY-SA 4.0",
+          "caption": "Coconut ice cream in a coconut shell, serving example from Bangkok",
+          "source": "https://commons.wikimedia.org/wiki/File:Coconut_Ice_Cream%2C_Bangkok.jpg",
+          "image": "https://upload.wikimedia.org/wikipedia/commons/4/48/Coconut_Ice_Cream%2C_Bangkok.jpg",
+          "preview": "https://upload.wikimedia.org/wikipedia/commons/4/48/Coconut_Ice_Cream%2C_Bangkok.jpg",
+          "approved": true,
+          "reviewedSource": true,
+          "reviewedRights": true,
+          "depiction": "illustrative"
+        }
+      ]
+    },
+    {
+      "id": "food-12",
+      "candidates": [
+        {
+          "provider": "Wikimedia Commons",
+          "title": "Sangkhaya fak thong.JPG",
+          "creator": "Takeaway",
+          "license": "CC BY-SA 3.0",
+          "caption": "Pumpkin with egg and coconut custard, serving example from Chiang Mai",
+          "source": "https://commons.wikimedia.org/wiki/File:Sangkhaya_fak_thong.JPG",
+          "image": "https://upload.wikimedia.org/wikipedia/commons/4/46/Sangkhaya_fak_thong.JPG",
+          "preview": "https://upload.wikimedia.org/wikipedia/commons/4/46/Sangkhaya_fak_thong.JPG",
+          "approved": true,
+          "reviewedSource": true,
+          "reviewedRights": true,
+          "depiction": "illustrative"
+        }
+      ]
+    },
+    {
+      "id": "b-spice",
+      "candidates": [
+        {
+          "provider": "Wikimedia Commons",
+          "title": "Green curry ingredients.jpg",
+          "creator": "FotoosVanRobin",
+          "license": "CC BY-SA 2.0",
+          "caption": "Ingredients for Thai green curry paste — illustrative, not retail packaging",
+          "source": "https://commons.wikimedia.org/wiki/File:Green_curry_ingredients.jpg",
+          "image": "https://upload.wikimedia.org/wikipedia/commons/c/c6/Green_curry_ingredients.jpg",
+          "preview": "https://upload.wikimedia.org/wikipedia/commons/c/c6/Green_curry_ingredients.jpg",
+          "approved": true,
+          "reviewedSource": true,
+          "reviewedRights": true,
+          "depiction": "illustrative"
+        }
+      ]
+    },
+    {
+      "id": "sheet-7",
+      "candidates": [
+        {
+          "provider": "Wikimedia Commons",
+          "title": "Karon View Point 01.jpg",
+          "creator": "ADwarf",
+          "license": "Public domain",
+          "caption": "Karon Viewpoint entrance sign (2010)",
+          "source": "https://commons.wikimedia.org/wiki/File:Karon_View_Point_01.jpg",
+          "image": "https://upload.wikimedia.org/wikipedia/commons/8/8f/Karon_View_Point_01.jpg",
+          "preview": "https://upload.wikimedia.org/wikipedia/commons/8/8f/Karon_View_Point_01.jpg",
+          "approved": true,
+          "reviewedSource": true,
+          "reviewedRights": true,
+          "depiction": "exact"
+        }
+      ]
+    },
+    {
+      "id": "p-kata",
+      "candidates": [
+        {
+          "provider": "Wikimedia Commons",
+          "title": "Kata Beach view.jpg",
+          "creator": "HutheMeow",
+          "license": "CC BY-SA 4.0",
+          "caption": "Kata Beach and Ko Pu island (2018)",
+          "source": "https://commons.wikimedia.org/wiki/File:Kata_Beach_view.jpg",
+          "image": "https://upload.wikimedia.org/wikipedia/commons/2/29/Kata_Beach_view.jpg",
+          "preview": "https://upload.wikimedia.org/wikipedia/commons/2/29/Kata_Beach_view.jpg",
+          "approved": true,
+          "reviewedSource": true,
+          "reviewedRights": true,
+          "depiction": "exact"
+        }
+      ]
+    },
+    {
+      "id": "sheet-11",
+      "candidates": [
+        {
+          "provider": "Wikimedia Commons",
+          "title": "Panorama of Southern Phuket - Nai Harn, Ya Nui, Ao Sane beach and Promthep Cape. October 2019 (48868685346).jpg",
+          "creator": "Phuket@photographer.net",
+          "license": "CC BY 2.0",
+          "caption": "Southern Phuket coastal panorama including Ao Sane area (2019)",
+          "source": "https://commons.wikimedia.org/wiki/File:Panorama_of_Southern_Phuket_-_Nai_Harn%2C_Ya_Nui%2C_Ao_Sane_beach_and_Promthep_Cape._October_2019_(48868685346).jpg",
+          "image": "https://upload.wikimedia.org/wikipedia/commons/6/65/Panorama_of_Southern_Phuket_-_Nai_Harn%2C_Ya_Nui%2C_Ao_Sane_beach_and_Promthep_Cape._October_2019_(48868685346).jpg",
+          "preview": "https://upload.wikimedia.org/wikipedia/commons/6/65/Panorama_of_Southern_Phuket_-_Nai_Harn%2C_Ya_Nui%2C_Ao_Sane_beach_and_Promthep_Cape._October_2019_(48868685346).jpg",
+          "approved": true,
+          "reviewedSource": true,
+          "reviewedRights": true,
+          "depiction": "exact"
+        }
+      ]
+    },
+    {
+      "id": "sheet-35",
+      "candidates": [
+        {
+          "provider": "Wikimedia Commons",
+          "title": "Panorama of Southern Phuket - Nai Harn, Ya Nui, Ao Sane beach and Promthep Cape. October 2019 (48868685346).jpg",
+          "creator": "Phuket@photographer.net",
+          "license": "CC BY 2.0",
+          "caption": "Southern Phuket coastal panorama, not an underwater view (2019)",
+          "source": "https://commons.wikimedia.org/wiki/File:Panorama_of_Southern_Phuket_-_Nai_Harn%2C_Ya_Nui%2C_Ao_Sane_beach_and_Promthep_Cape._October_2019_(48868685346).jpg",
+          "image": "https://upload.wikimedia.org/wikipedia/commons/6/65/Panorama_of_Southern_Phuket_-_Nai_Harn%2C_Ya_Nui%2C_Ao_Sane_beach_and_Promthep_Cape._October_2019_(48868685346).jpg",
+          "preview": "https://upload.wikimedia.org/wikipedia/commons/6/65/Panorama_of_Southern_Phuket_-_Nai_Harn%2C_Ya_Nui%2C_Ao_Sane_beach_and_Promthep_Cape._October_2019_(48868685346).jpg",
+          "approved": true,
+          "reviewedSource": true,
+          "reviewedRights": true,
+          "depiction": "exact"
+        }
+      ]
+    },
+    {
+      "id": "sheet-17",
+      "candidates": [
+        {
+          "provider": "Wikimedia Commons",
+          "title": "Jungceylon Shopping Center.jpg",
+          "creator": "Christophe95",
+          "license": "CC BY-SA 4.0",
+          "caption": "Jungceylon fountain and shopping complex (2018)",
+          "source": "https://commons.wikimedia.org/wiki/File:Jungceylon_Shopping_Center.jpg",
+          "image": "https://upload.wikimedia.org/wikipedia/commons/2/2e/Jungceylon_Shopping_Center.jpg",
+          "preview": "https://upload.wikimedia.org/wikipedia/commons/2/2e/Jungceylon_Shopping_Center.jpg",
+          "approved": true,
+          "reviewedSource": true,
+          "reviewedRights": true,
+          "depiction": "exact"
+        },
+        {
+          "provider": "Wikimedia Commons",
+          "title": "Jungceylon Patong Thajsko 2018 2.jpg",
+          "creator": "Karelj",
+          "license": "CC BY-SA 4.0",
+          "caption": "Jungceylon at night (2018)",
+          "source": "https://commons.wikimedia.org/wiki/File:Jungceylon_Patong_Thajsko_2018_2.jpg",
+          "image": "https://upload.wikimedia.org/wikipedia/commons/f/f3/Jungceylon_Patong_Thajsko_2018_2.jpg",
+          "preview": "https://upload.wikimedia.org/wikipedia/commons/f/f3/Jungceylon_Patong_Thajsko_2018_2.jpg",
+          "approved": true,
+          "reviewedSource": true,
+          "reviewedRights": true,
+          "depiction": "exact"
+        }
+      ]
+    },
+    {
+      "id": "patong-ent",
+      "candidates": [
+        {
+          "provider": "Wikimedia Commons",
+          "title": "Jungceylon Shopping Center.jpg",
+          "creator": "Christophe95",
+          "license": "CC BY-SA 4.0",
+          "caption": "Jungceylon shopping complex, venue reference (2018)",
+          "source": "https://commons.wikimedia.org/wiki/File:Jungceylon_Shopping_Center.jpg",
+          "image": "https://upload.wikimedia.org/wikipedia/commons/2/2e/Jungceylon_Shopping_Center.jpg",
+          "preview": "https://upload.wikimedia.org/wikipedia/commons/2/2e/Jungceylon_Shopping_Center.jpg",
+          "approved": true,
+          "reviewedSource": true,
+          "reviewedRights": true,
+          "depiction": "exact"
+        }
+      ]
+    }
+  ]
+}
