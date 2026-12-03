@@ -1,0 +1,40 @@
+name: Build reviewed photo assets
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/build-reviewed-photos.yml
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate and convert reviewed batch
+        run: |
+          node tools/photo-library.cjs test
+          npm install --no-save --package-lock=false sharp
+          node tools/photo-library.cjs publish tools/approved-photos-2026-12-03.json
+          node tools/photo-library.cjs stats
+      - name: Upload compressed assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: reviewed-phuket-webp
+          path: |
+            assets/photos/
+            photo-library.js
+          retention-days: 14
+      - name: Commit reviewed assets to review branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/photos photo-library.js
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Add compressed, explicitly reviewed Phuket images"
+          git push origin HEAD:refs/heads/photo-assets-2026-12-03
